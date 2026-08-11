@@ -1,0 +1,481 @@
+:root {
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background: #06101e;
+    color: #fff6df;
+    font-family: Arial, sans-serif;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.experience {
+    min-height: 100svh;
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 0;
+}
+
+.youtube-player {
+    position: fixed;
+    top: -220px;
+    left: -220px;
+    width: 200px;
+    height: 200px;
+    pointer-events: none;
+}
+
+.scene {
+    position: absolute;
+    z-index: -3;
+    inset: 0;
+    overflow: hidden;
+    background: #06101e url("/assets/roadways-bus.png") center / cover no-repeat;
+}
+
+.scene video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.01);
+    opacity: 0;
+    transition: opacity 420ms linear;
+}
+
+.scene video.is-active {
+    opacity: 1;
+}
+
+.shade {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 45%, rgba(0, 0, 0, .48)), linear-gradient(90deg, rgba(0, 0, 0, .22), transparent 47%, rgba(0, 0, 0, .18));
+}
+
+.grain {
+    position: absolute;
+    z-index: -1;
+    inset: -50%;
+    opacity: .09;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    transform: rotate(10deg);
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.clock-block {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 2;
+    font-family: monospace;
+    font-size: 14px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+}
+
+.live-status {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+}
+
+.online-label {
+    color: rgba(255, 255, 255, .7);
+}
+
+.pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7df3b3;
+    box-shadow: 0 0 0 0 rgba(125, 243, 179, .8);
+    animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+    70% {
+        box-shadow: 0 0 0 9px transparent;
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+.platforms {
+    position: fixed;
+    z-index: 2;
+    top: 15px;
+    right: 17px;
+    display: flex;
+    gap: 1px;
+}
+
+.platforms a {
+    color: #fff9ec;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+    transition: opacity .2s, transform .2s;
+}
+
+.platforms a:hover {
+    opacity: .78;
+    transform: scale(.96);
+}
+
+.arrow {
+    opacity: .65;
+}
+
+.spotify-icon {
+    font-size: 17px;
+    color: #93efbb;
+    line-height: 0;
+}
+
+.yt-icon {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 11px;
+    background: #ec5e56;
+    border-radius: 4px;
+    color: white;
+    font-size: 7px;
+}
+
+.hero {
+    margin: auto;
+    padding: 0 0 14vh;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(-5vh);
+}
+
+.hero h1 {
+    margin: 0;
+    font-family: "Noto Sans Devanagari", Arial, sans-serif;
+    font-size: clamp(48px, 6.5vw, 100px);
+    line-height: .95;
+    letter-spacing: -.07em;
+    color: #fffdf5;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .58);
+}
+
+.eyebrow {
+    color: #f3c165;
+    margin: 16px 0 0;
+    font-size: 12px;
+    letter-spacing: .17em;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+
+.tagline {
+    font-family: "Noto Sans Devanagari", Arial, sans-serif;
+    font-size: 18px;
+    margin: 13px 0 0;
+    color: rgba(255, 248, 229, .95);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+}
+
+.now-playing {
+    align-self: center;
+    width: min(680px, calc(100vw - 48px));
+    position: absolute;
+    bottom: 7vh;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 21px 14px 14px;
+    border: 1px solid rgba(255, 248, 225, .3);
+    border-radius: 999px;
+    background: linear-gradient(115deg, rgba(30, 39, 47, .84), rgba(17, 22, 31, .7));
+    box-shadow: 0 12px 45px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .2);
+    backdrop-filter: blur(24px) saturate(160%);
+}
+
+.album-art {
+    flex: 0 0 88px;
+    height: 88px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #e49e36, #5a1e23 55%, #061b2b);
+    display: grid;
+    align-items: end;
+    padding: 9px;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .4);
+}
+
+.album-art.is-playing {
+    animation: spin 8s linear infinite;
+}
+
+.album-art::before {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border: 2px solid rgba(255, 255, 255, .7);
+    border-radius: 50%;
+    left: calc(50% - 7px);
+    top: calc(50% - 7px);
+    background: #172431;
+}
+
+.album-art span {
+    font-family: "Noto Sans Devanagari", Arial, sans-serif;
+    z-index: 1;
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 700;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.track-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.now-label {
+    margin: 0 0 4px;
+    font-size: 9px;
+    letter-spacing: .17em;
+    color: #f2c76e;
+}
+
+.track-info h2 {
+    margin: 0;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track-info>p:not(.now-label) {
+    margin: 4px 0 10px;
+    color: rgba(255, 255, 255, .75);
+    font-size: 11px;
+}
+
+.seek-row {
+    display: grid;
+    grid-template-columns: 31px 1fr 31px;
+    gap: 8px;
+    align-items: center;
+    color: rgba(255, 255, 255, .75);
+    font-family: monospace;
+    font-size: 9px;
+}
+
+input[type="range"] {
+    appearance: none;
+    height: 4px;
+    background: linear-gradient(to right, #f5c467 var(--progress, 0%), rgba(255, 255, 255, .24) var(--progress, 0%));
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff8e6;
+    box-shadow: 0 0 0 3px rgba(245, 196, 103, .2);
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.control,
+.volume {
+    border: 0;
+    color: white;
+    background: transparent;
+    cursor: pointer;
+}
+
+.control.small {
+    font-size: 12px;
+    opacity: .82;
+}
+
+.play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff8e8;
+    color: #101b29;
+    padding-left: 4px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .24);
+}
+
+.volume {
+    font-size: 20px;
+    opacity: .8;
+}
+
+@media (max-width: 620px) {
+    .experience {
+        padding: 18px 15px 0;
+    }
+
+    .clock-block {
+        top: 19px;
+        left: 18px;
+        font-size: 12px;
+    }
+
+    .live-status {
+        font-size: 11px;
+    }
+
+    .platforms {
+        top: 50px;
+        right: 9px;
+    }
+
+    .platforms a {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .arrow {
+        display: none;
+    }
+
+    .hero {
+        padding: 0 0 17vh;
+    }
+
+    .hero h1 {
+        font-size: clamp(48px, 14vw, 72px);
+    }
+
+    .eyebrow {
+        font-size: 8px;
+    }
+
+    .tagline {
+        font-size: 12px;
+    }
+
+    .now-playing {
+        width: calc(100vw - 28px);
+        bottom: 25px;
+        gap: 10px;
+        padding: 9px 12px 9px 9px;
+        border-radius: 18px;
+    }
+
+    .album-art {
+        flex-basis: 55px;
+        width: 55px;
+        height: 55px;
+    }
+
+    .album-art span {
+        font-size: 7px;
+    }
+
+    .volume,
+    .control.small {
+        display: none;
+    }
+
+    .track-info>p:not(.now-label) {
+        margin-bottom: 5px;
+    }
+}
+
+@media (min-width: 621px) and (max-width: 1024px) {
+    .experience { padding: 24px 28px 0; }
+    .clock-block { top: 24px; left: 28px; }
+    .platforms { top: 18px; right: 22px; }
+    .hero { padding-bottom: 16vh; transform: translateY(-3vh); }
+    .hero h1 { font-size: clamp(64px, 9vw, 88px); }
+    .eyebrow { font-size: 11px; }
+    .tagline { font-size: 17px; }
+    .now-playing { width: min(680px, calc(100vw - 80px)); bottom: 5vh; }
+}
+
+@media (max-width: 620px) {
+    .experience { min-height: 100dvh; padding: 16px 14px 0; }
+    .scene video { object-position: center; }
+    .shade { background: linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 42%, rgba(0, 0, 0, .67)); }
+    .clock-block { top: 17px; left: 16px; font-size: 12px; }
+    .live-status { font-size: 11px; }
+    .platforms { top: 45px; right: 8px; }
+    .platforms a { min-height: 32px; padding: 6px 8px; font-size: 11px; }
+    .hero { width: min(100%, 460px); padding: 0 12px 23vh; transform: translateY(-2vh); }
+    .hero h1 { font-size: clamp(42px, 13vw, 66px); line-height: 1; }
+    .eyebrow { margin-top: 12px; font-size: clamp(8px, 2.5vw, 10px); letter-spacing: .11em; }
+    .tagline { margin-top: 9px; font-size: clamp(13px, 4vw, 16px); }
+    .now-playing { width: calc(100vw - 24px); bottom: max(16px, env(safe-area-inset-bottom)); gap: 10px; padding: 10px 12px 10px 10px; border-radius: 22px; }
+    .album-art { flex-basis: 58px; width: 58px; height: 58px; padding: 7px; }
+    .track-info h2 { font-size: 13px; }
+    .track-info > p:not(.now-label) { font-size: 10px; }
+    .seek-row { grid-template-columns: 27px minmax(0, 1fr) 27px; gap: 6px; font-size: 8px; }
+    .play { width: 42px; height: 42px; }
+}
+
+@media (max-width: 390px) {
+    .platforms a span:not(.spotify-icon):not(.yt-icon) { display: none; }
+    .platforms a { padding: 8px; }
+    .hero { padding-bottom: 25vh; }
+    .hero h1 { font-size: clamp(39px, 12.5vw, 52px); }
+    .album-art { flex-basis: 48px; width: 48px; height: 48px; }
+    .album-art span, .now-label { display: none; }
+    .now-playing { gap: 8px; padding: 8px 10px 8px 8px; }
+}
+
+@media (max-height: 650px) and (min-width: 621px) {
+    .hero { padding-bottom: 12vh; transform: translateY(2vh); }
+    .hero h1 { font-size: clamp(44px, 6vw, 76px); }
+    .now-playing { bottom: 24px; }
+}
