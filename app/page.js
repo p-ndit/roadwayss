@@ -2,7 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const playlistId = "PLeatb7hupNV_AWUl_7ttbsKeCQh8tF5N4";
+// Each language streams its own YouTube playlist. Paste the playlist id from a
+// playlist URL (…/playlist?list=THIS_PART). A language with an empty id stays
+// disabled in the picker instead of loading an empty player.
+const languages = [
+  { code: "hi", label: "हिंदी", playlistId: "PLeatb7hupNV_AWUl_7ttbsKeCQh8tF5N4" },
+  { code: "pa", label: "ਪੰਜਾਬੀ", playlistId: "PLzeOrUgOit3nj3z1fTcf1bdUg7C3z3yFg" },
+  { code: "bho", label: "भोजपुरी", playlistId: "PLJ3M6AoVR-gZtOkB4v-_XgzYQz_6UQssJ" },
+];
+
+const languageKey = "roadways-language";
+const defaultLanguage = languages[0].code;
+
+function getLanguage(code) {
+  return languages.find((language) => language.code === code) ?? languages[0];
+}
 
 function formatTime(seconds) {
   const safeSeconds = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
@@ -26,6 +40,11 @@ export default function Home() {
   const [online, setOnline] = useState(0);
   const [audioError, setAudioError] = useState(false);
   const [activeBackground, setActiveBackground] = useState(0);
+  const [language, setLanguage] = useState(defaultLanguage);
+  const [languageResolved, setLanguageResolved] = useState(false);
+  const languageRef = useRef(defaultLanguage);
+  const embedFailures = useRef(0);
+  const currentVideoId = useRef("");
 
   useEffect(() => {
     const updateClock = () => setClock(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
@@ -62,7 +81,20 @@ export default function Home() {
     };
   }, []);
 
+  // Resolve the saved language before the player is built, so a returning
+  // listener never hears the default playlist start and then get swapped out.
   useEffect(() => {
+    const savedCode = window.localStorage.getItem(languageKey);
+    if (savedCode && getLanguage(savedCode).playlistId && savedCode !== languageRef.current) {
+      languageRef.current = savedCode;
+      setLanguage(savedCode);
+    }
+    setLanguageResolved(true);
+  }, []);
+
+  useEffect(() => {
+    if (!languageResolved) return;
+
     function updateTrackDetails(player = youtubePlayerRef.current) {
       if (!player?.getVideoData) return;
       const videoData = player.getVideoData();
@@ -79,7 +111,7 @@ export default function Home() {
           autoplay: 0,
           controls: 0,
           disablekb: 1,
-          list: playlistId,
+          list: getLanguage(languageRef.current).playlistId,
           listType: "playlist",
           loop: 1,
           playsinline: 1,
@@ -96,11 +128,26 @@ export default function Home() {
             setPlaying(event.data === window.YT.PlayerState.PLAYING);
             if (event.data === window.YT.PlayerState.BUFFERING) setChangingTrack(true);
             if (event.data === window.YT.PlayerState.PLAYING || event.data === window.YT.PlayerState.CUED) {
+              embedFailures.current = 0;
+              setAudioError(false);
               setChangingTrack(false);
               updateTrackDetails();
             }
           },
-          onError: () => setAudioError(true),
+          // Curated playlists can contain videos that block third-party embedding.
+          // Skip past those rather than dead-ending, but give up if a whole run
+          // of tracks fails so we never spin through the playlist forever.
+          onError: () => {
+            const player = youtubePlayerRef.current;
+            embedFailures.current += 1;
+            if (embedFailures.current > 5 || typeof player?.nextVideo !== "function") {
+              setAudioError(true);
+              setChangingTrack(false);
+              return;
+            }
+            setChangingTrack(true);
+            player.nextVideo();
+          },
         },
       });
     }
@@ -122,10 +169,43 @@ export default function Home() {
       if (typeof player?.getCurrentTime !== "function") return;
       setCurrentTime(player.getCurrentTime() || 0);
       setDuration(player.getDuration?.() || 0);
+
+      // getVideoData() is still the previous track when the CUED/PLAYING event
+      // fires, so trust a changed video id here rather than the event timing.
+      const videoId = player.getVideoData?.().video_id;
+      if (videoId && videoId !== currentVideoId.current) {
+        currentVideoId.current = videoId;
+        updateTrackDetails(player);
+      }
     }, 700);
 
     return () => window.clearInterval(progressTimer);
-  }, []);
+  }, [languageResolved]);
+
+  function changeLanguage(code) {
+    const nextLanguage = getLanguage(code);
+    if (code === language || !nextLanguage.playlistId) return;
+
+    languageRef.current = code;
+    setLanguage(code);
+    window.localStorage.setItem(languageKey, code);
+
+    const player = youtubePlayerRef.current;
+    if (!playerReady || typeof player?.loadPlaylist !== "function") return;
+
+    embedFailures.current = 0;
+    setAudioError(false);
+    setChangingTrack(true);
+    setCurrentTime(0);
+    setDuration(0);
+    setTrack({ title: "Loading playlist…", artist: nextLanguage.label });
+
+    const playlistOptions = { list: nextLanguage.playlistId, listType: "playlist", index: 0 };
+    // Only take over the speakers if audio was already running; otherwise queue
+    // the playlist so switching language never starts unrequested sound.
+    if (playing) player.loadPlaylist(playlistOptions);
+    else player.cuePlaylist(playlistOptions);
+  }
 
   function togglePlayback() {
     const player = youtubePlayerRef.current;
@@ -207,9 +287,24 @@ export default function Home() {
         <div className="live-status"><span className="pulse" /><span>{online}</span><span className="online-label">Roadways Yatri</span></div>
       </header>
 
+      <div className="language-picker" role="group" aria-label="Song language">
+        {languages.map((item) => (
+          <button
+            key={item.code}
+            className={`language-chip ${item.code === language ? "is-active" : ""}`}
+            onClick={() => changeLanguage(item.code)}
+            disabled={!item.playlistId}
+            title={item.playlistId ? undefined : "Playlist not configured yet"}
+            aria-pressed={item.code === language}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       <nav className="platforms" aria-label="Music platforms">
         <a href="https://open.spotify.com/" target="_blank" rel="noreferrer"><span className="spotify-icon">●</span><span>Spotify</span><span className="arrow">↗</span></a>
-        <a href={`https://www.youtube.com/playlist?list=${playlistId}`} target="_blank" rel="noreferrer"><span className="yt-icon">▶</span><span>YT Music</span><span className="arrow">↗</span></a>
+        <a href={`https://www.youtube.com/playlist?list=${getLanguage(language).playlistId}`} target="_blank" rel="noreferrer"><span className="yt-icon">▶</span><span>YT Music</span><span className="arrow">↗</span></a>
       </nav>
 
       <section className="hero">

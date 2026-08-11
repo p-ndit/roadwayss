@@ -109,6 +109,56 @@ input {
     color: rgba(255, 255, 255, .7);
 }
 
+.language-picker {
+    position: fixed;
+    z-index: 2;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(12, 20, 30, .42);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    border: 1px solid rgba(255, 255, 255, .13);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+}
+
+.language-chip {
+    font-family: "Noto Sans Devanagari", Arial, sans-serif;
+    color: rgba(255, 249, 236, .74);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+    transition: background .2s, color .2s, opacity .2s;
+}
+
+.language-chip:hover:not(:disabled):not(.is-active) {
+    color: #fff9ec;
+    background: rgba(255, 255, 255, .1);
+}
+
+.language-chip.is-active {
+    color: #2b1608;
+    background: linear-gradient(145deg, #f0b458, #e49e36);
+    text-shadow: none;
+    box-shadow: 0 2px 9px rgba(228, 158, 54, .38);
+}
+
+.language-chip:disabled {
+    opacity: .34;
+    cursor: not-allowed;
+}
+
 .pulse {
     width: 7px;
     height: 7px;
@@ -451,6 +501,8 @@ input[type="range"]::-webkit-slider-thumb {
     .clock-block { top: 17px; left: 16px; font-size: 12px; }
     .live-status { font-size: 11px; }
     .platforms { top: 45px; right: 8px; }
+    .language-picker { top: 44px; gap: 2px; padding: 3px; }
+    .language-chip { padding: 6px 10px; font-size: 11px; min-height: 30px; }
     .platforms a { min-height: 32px; padding: 6px 8px; font-size: 11px; }
     .hero { width: min(100%, 460px); padding: 0 12px 23vh; transform: translateY(-2vh); }
     .hero h1 { font-size: clamp(42px, 13vw, 66px); line-height: 1; }
@@ -467,6 +519,7 @@ input[type="range"]::-webkit-slider-thumb {
 @media (max-width: 390px) {
     .platforms a span:not(.spotify-icon):not(.yt-icon) { display: none; }
     .platforms a { padding: 8px; }
+    .language-chip { padding: 6px 8px; font-size: 10px; }
     .hero { padding-bottom: 25vh; }
     .hero h1 { font-size: clamp(39px, 12.5vw, 52px); }
     .album-art { flex-basis: 48px; width: 48px; height: 48px; }
